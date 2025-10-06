@@ -1,3 +1,4 @@
+use wgpu::BufferUsages;
 use std::hash::Hash;
 use std::hash::Hasher;
 use std::marker::PhantomData;
@@ -18,20 +19,21 @@ use bevy::{
     },
     prelude::*,
     reflect::GetTypeRegistration,
+    shader::{ShaderRef, ShaderDefVal},
+    camera::visibility::RenderLayers,
     render::{
         render_phase::{AddRenderCommand, CachedRenderPipelinePhaseItem, DrawFunctionId},
         render_resource::{
-            Buffer, CachedRenderPipelineId, GpuArrayBuffer, GpuArrayBufferable, ShaderDefVal,
-            ShaderRef,
+            Buffer, CachedRenderPipelineId, GpuArrayBuffer, GpuArrayBufferable,
         },
+
         renderer::{RenderDevice, RenderQueue},
-        view::RenderLayers,
         Extract, Render, RenderApp, RenderSet,
     },
 };
 use bitfield::bitfield;
 use nonmax::NonMaxU32;
-use wgpu::{util::BufferInitDescriptor, BufferUsages, VertexAttribute};
+use wgpu::{util::BufferInitDescriptor, VertexAttribute};
 
 use crate::prelude::*;
 
@@ -254,23 +256,44 @@ const QUAD: [[f32; 3]; 6] = [
     [-1.0, 1.0, 0.0],
 ];
 
+use bevy::render::render_resource as r; // alias for brevity
+
+
 impl FromWorld for QuadVertices {
     fn from_world(world: &mut World) -> Self {
         let render_device = world.resource::<RenderDevice>();
-        let buffer = render_device.create_buffer_with_data(&BufferInitDescriptor {
-            usage: BufferUsages::VERTEX,
+
+        // safer than the unsafe slice: use bytemuck
+        let bytes: &[u8] = bytemuck::cast_slice(&QUAD);
+
+        let buffer = render_device.create_buffer_with_data(&r::BufferInitDescriptor {
             label: Some("quad_vertex_buffer"),
-            contents: unsafe {
-                std::slice::from_raw_parts(
-                    QUAD.as_ptr().cast(),
-                    std::mem::size_of_val(&QUAD) / std::mem::size_of::<u8>(),
-                )
-            },
+            contents: bytes,
+            usage: r::BufferUsages::VERTEX,
         });
 
         Self { buffer }
     }
 }
+
+
+// impl FromWorld for QuadVertices {
+//     fn from_world(world: &mut World) -> Self {
+//         let render_device = world.resource::<RenderDevice>();
+//         let buffer = render_device.create_buffer_with_data(&BufferInitDescriptor {
+//             usage: BufferUsages::VERTEX,
+//             label: Some("quad_vertex_buffer"),
+//             contents: unsafe {
+//                 std::slice::from_raw_parts(
+//                     QUAD.as_ptr().cast(),
+//                     std::mem::size_of_val(&QUAD) / std::mem::size_of::<u8>(),
+//                 )
+//             },
+//         });
+//
+//         Self { buffer }
+//     }
+// }
 
 /// System that extracts [`RenderLayers`] for each camera
 ///

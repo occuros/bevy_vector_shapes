@@ -2,8 +2,9 @@ use bevy::ecs::component::Tick;
 use bevy::ecs::system::{SystemMeta, SystemParam};
 use bevy::ecs::world::unsafe_world_cell::UnsafeWorldCell;
 use bevy::prelude::*;
-use bevy::render::view::RenderLayers;
-use bevy::utils::synccell::SyncCell;
+use bevy::camera::visibility::RenderLayers;
+use bevy::ecs::query::FilteredAccessSet;
+use bevy::platform::cell::SyncCell;
 
 use crate::prelude::*;
 use crate::render::ShapePipelineType;
@@ -173,7 +174,7 @@ unsafe impl SystemParam for &mut ShapeConfig {
     type State = SyncCell<ShapeConfig>;
     type Item<'w, 's> = &'s mut ShapeConfig;
 
-    fn init_state(world: &mut World, _system_meta: &mut SystemMeta) -> Self::State {
+    fn init_state(world: &mut World) -> Self::State {
         SyncCell::new(ShapeConfig::from_world(world))
     }
 
@@ -192,5 +193,9 @@ unsafe impl SystemParam for &mut ShapeConfig {
         if state.reset {
             *state = world.resource::<BaseShapeConfig>().0.clone();
         }
+    }
+
+    fn init_access(state: &Self::State, system_meta: &mut SystemMeta, component_access_set: &mut FilteredAccessSet, world: &mut World) {
+        
     }
 }

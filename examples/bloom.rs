@@ -1,7 +1,8 @@
 // Demonstrates shapes respecting global bloom settings
 
-use bevy::core_pipeline::bloom::Bloom;
+use bevy::core_pipeline::core_3d::graph::Node3d::Bloom;
 use bevy::prelude::*;
+use bevy::render::view::Hdr;
 use bevy_vector_shapes::prelude::*;
 
 mod gallery_3d;
@@ -21,12 +22,11 @@ fn setup(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
         Camera {
-            hdr: true,
             ..default()
         },
+        Hdr::default(),
         Transform::from_xyz(0., 0., 16.).looking_at(Vec3::ZERO, Vec3::Y),
         Msaa::Off,
-        Bloom::default(),
     ));
 }
 

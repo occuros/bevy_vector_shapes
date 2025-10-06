@@ -12,6 +12,7 @@ use bevy::{
         sync_world::MainEntity, view::ViewUniform,
     },
 };
+use bevy::mesh::VertexBufferLayout;
 use binding_types::uniform_buffer;
 use wgpu::vertex_attr_array;
 
@@ -300,18 +301,25 @@ impl<T: ShapeData> Shape2dPipeline<T> {
         RenderPipelineDescriptor {
             vertex: VertexState {
                 shader: self.shader.clone(),
-                entry_point: "vertex".into(),
+                entry_point: Some("vertex".into()),
                 shader_defs: shader_defs.clone(),
-                buffers: vec![VertexBufferLayout {
-                    array_stride: std::mem::size_of::<[f32; 3]>() as u64,
-                    step_mode: VertexStepMode::Vertex,
-                    attributes: vertex_attr_array![0 => Float32x3].into(),
-                }],
+                buffers: vec![
+                    VertexBufferLayout::from_vertex_formats(
+                        VertexStepMode::Vertex,
+                        [VertexFormat::Float32x3],
+                    )
+                ]
+
+                // buffers: vec![VertexBufferLayout {
+                //     array_stride: std::mem::size_of::<[f32; 3]>() as u64,
+                //     step_mode: VertexStepMode::Vertex,
+                //     attributes: vertex_attr_array![0 => Float32x3].to_vec(),
+                // }],
             },
             fragment: Some(FragmentState {
                 shader: self.shader.clone(),
                 shader_defs: fragment_defs,
-                entry_point: "fragment".into(),
+                entry_point: Some("fragment".into()),
                 targets: vec![Some(ColorTargetState {
                     format,
                     blend,

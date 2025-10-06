@@ -7,9 +7,10 @@ use bevy::{
         render_phase::DrawFunctions,
         render_resource::*,
         sync_world::{MainEntity, RenderEntity, TemporaryRenderEntity},
-        view::{ExtractedView, RenderLayers},
+        view::{ExtractedView},
         Extract,
     },
+    camera::visibility::RenderLayers,
 };
 
 use crate::{painter::ShapeStorage, render::*, shapes::Shape3d};

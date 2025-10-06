@@ -3,9 +3,10 @@ use bevy::{
     image::ImageSampler,
     prelude::*,
     render::{
-        camera::RenderTarget,
-        view::{RenderLayers, ViewTarget},
+        view::{ViewTarget},
     },
+    camera::RenderTarget,
+    camera::visibility::RenderLayers,
 };
 use wgpu::{Extent3d, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages};
 
@@ -73,6 +74,8 @@ pub struct Canvas {
     pub clear_color: ClearColorConfig,
     redraw: bool,
 }
+
+
 
 impl Canvas {
     /// Create a [`Handle<Image>`] according to the given parameters that will function as a render target.
@@ -192,7 +195,6 @@ impl CanvasBundle {
             camera_2d: Camera2d,
             camera: Camera {
                 order: config.order,
-                hdr: config.hdr,
                 target: RenderTarget::Image(image.clone().into()),
                 clear_color: config.clear_color,
                 ..default()

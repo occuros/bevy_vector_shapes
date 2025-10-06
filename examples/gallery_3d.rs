@@ -6,7 +6,8 @@ use std::{
     ops::Range,
 };
 
-use bevy::{color::palettes::css::*, prelude::*, render::view::RenderLayers};
+use bevy::{color::palettes::css::*, prelude::*};
+use bevy::camera::visibility::RenderLayers;
 use bevy_vector_shapes::prelude::*;
 
 pub trait Pastel {

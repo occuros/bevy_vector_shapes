@@ -6,9 +6,10 @@ use bevy::{
         render_phase::{DrawFunctions, PhaseItemExtraIndex},
         render_resource::*,
         sync_world::{MainEntity, RenderEntity, TemporaryRenderEntity},
-        view::{ExtractedView, RenderLayers},
+        view::{ExtractedView},
         Extract,
     },
+    camera::visibility::RenderLayers
 };
 
 #[derive(Resource, Deref, DerefMut)]
